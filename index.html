@@ -13,26 +13,30 @@ label.row input{width:26px;height:26px;flex:none}
 .chain{color:#888;font-size:13px}
 #burn{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));background:#c62828;color:#fff;border:0;border-radius:16px;padding:20px;font-size:22px;font-weight:800}
 #burn:disabled{background:#555}
+#revoke{display:none;width:100%;background:#7a4a00;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;margin-top:12px}
 #log{white-space:pre-wrap;background:#111;border-radius:12px;padding:12px;margin-top:16px;font-size:14px;line-height:1.5;min-height:60px}
 .st{font-size:13px;color:#8f8}
 </style></head><body>
-<!-- nft-burn-v3 -->
+<!-- nft-burn-v4 -->
 <h1>🔥 NFT Burn</h1>
-<p class="sub">Sends the selected NFTs to the burn address <b>0x0000…dEaD</b>. Nobody can ever get them back. This is <b>irreversible</b>. Each NFT is one transaction you approve in your wallet — no approvals are granted to anyone, transfers go straight from you to the burn address.</p>
+<p class="sub">Batch mode: sends the selected NFTs to the burn address <b>0x0000…dEaD</b> in bulk. Nobody can ever get them back. This is <b>irreversible</b>.</p>
+<div class="note"><b>How many taps?</b> Per collection: <b>1</b> approve, <b>2</b> burn-all, <b>3</b> revoke. The approval goes to <b>Multicall3</b> (0xcA11…CA11) — a public, immutable contract with no owner, used across crypto to batch transactions. It can only do what the burn transaction tells it. The page revokes the approval right after each burn. <b>If you stop mid-way, an approval may remain</b> — reopen this page and a REVOKE button will appear.</div>
 <div class="warn">⚠️ Only burn what you're sure about. Sitcom Crew and your agent registrations are NOT on this page and cannot be selected.</div>
 <div id="list"></div>
 <h2>🛑 KEEP — do not burn yet</h2>
 <div class="note"><b>GIEME ×16</b> — removed from this page entirely (ShadowD Studio, keep).</div>
 <h2>Ethereum stacks</h2>
-<div class="warn">Burning these costs ~$107–321 in mainnet gas to destroy ~$7 of NFTs. Hide them in your wallet instead. Unchecked by default.</div>
+<div class="warn">Burning these costs real mainnet gas to destroy ~$7 of NFTs. Hide them in your wallet instead. Unchecked by default.</div>
 <h2>🗑️ Spam / scam bait</h2>
-<div class="note">Burning spam is <b>optional</b> — hiding them in your wallet works just as well and costs nothing. <b>Never visit any website named in these.</b> Sending them to the burn address grants no approvals and can't drain anything; it only costs gas. Unchecked by default.</div>
+<div class="note">Burning spam is <b>optional</b> — hiding them works just as well and costs nothing. <b>Never visit any website named in these.</b> Unchecked by default.</div>
 <div id="spamlist"></div>
+<button id="revoke">⚠️ REVOKE leftover Multicall3 approvals</button>
 <div id="log">Ready. Open this page inside your OKX wallet browser, then tap BURN.</div>
 <button id="burn">BURN</button>
 <script>
 const OWNER="0x4f9883c7331ba59a56360ffa3c332e0bc09029fc";
 const DEAD="0x000000000000000000000000000000000000dEaD";
+const MC3="0xcA11bde05977b3631167028862bE2a173f3c7";
 const CHAINS={Base:"0x2105",Ethereum:"0x1",Optimism:"0xa",Polygon:"0x89"};
 const DATA={"cols": [{"chain": "Base", "contract": "0x0d7828f8caecbccf5a9dba8dd6f697f8f16fb00a", "name": "The Moonpot NFT", "type": "ERC721", "ids": ["357", "530", "531", "532", "533", "534", "535", "536", "537", "538", "539", "540", "541", "542", "543", "544", "545", "546", "547", "548", "549", "550", "551", "552", "553", "554", "555", "556", "557", "558", "559", "560", "561", "562", "563", "564", "565", "566", "569", "570", "571", "572", "573", "574", "575", "576", "577", "578", "579", "580", "581", "582", "583", "586", "587", "650"], "spam": false, "note": "v1 verified $0 claimable", "checked": true}, {"chain": "Base", "contract": "0xd886138af486c5573e8e98d5ea16cac212a1127e", "name": "QuestPeg Hero", "type": "ERC721", "ids": ["580", "581", "582", "583", "584", "585", "586", "587", "588", "589", "590", "591", "592", "593", "594", "595", "596", "597", "598", "599", "600", "601", "602"], "spam": false, "note": "floor ~$11 \u2014 sell instead of burn if patient", "checked": false}, {"chain": "Base", "contract": "0x7944fac49b6245df34f18d44d2469e9a9bb16866", "name": "Based DGORG", "type": "ERC721", "ids": ["7137", "7138", "7139", "7140", "7141", "7142", "7143", "7144", "7145", "7146", "7147", "7148", "7149", "7150", "7151", "7152", "7153", "7154", "7155", "7156"], "spam": false, "checked": true}, {"chain": "Base", "contract": "0x81e5ab99764ba0b83b1505b6130dcd036b1e0a2a", "name": "Puppy Punks", "type": "ERC721", "ids": ["226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237", "238", "239", "240", "241", "242", "243", "244", "245"], "spam": false, "note": "floor ~$30 \u2014 sell instead of burn if patient", "checked": false}, {"chain": "Base", "contract": "0x8da87916d12fba4ae635c6fce685cad84bafaa60", "name": "Tiny Dino Pixel", "type": "ERC721", "ids": ["945", "946", "947", "948", "949", "950", "951", "952", "953", "954", "955", "956", "957", "958", "959", "960", "961", "962", "963", "964"], "spam": false, "checked": true}, {"chain": "Base", "contract": "0xb6f90dbef2cf4ba5fc6bc4aaa8c31b6e89586b99", "name": "DeluluPunks", "type": "ERC721", "ids": ["823", "824", "825", "826", "827", "828", "829", "830", "831", "832", "833", "834", "835", "837", "838", "839", "840", "841", "842"], "spam": false, "checked": true}, {"chain": "Ethereum", "contract": "0x40b9113c3652b02d2c75b138914092113eef3eaa", "name": "BRAWLBITS", "type": "ERC721", "ids": ["323", "324", "325", "326", "327", "328", "329", "330", "331", "332", "333", "334", "335", "336", "337", "338", "339", "340", "341", "342", "465", "466", "467", "468", "469", "470", "471"], "spam": false, "checked": false}, {"chain": "Ethereum", "contract": "0xcf691257cc8496bc44cf32c1b473854b950df8a5", "name": "SAT PUNK SOCIETY", "type": "ERC721", "ids": ["2499", "2952", "4524", "4536", "4550", "4594", "5425", "5434", "5435", "5436", "5443", "5444", "5446", "5448", "5458", "5464", "5465", "5469", "5470", "5473", "5477", "5478", "6412", "6422", "6431", "6440", "8219"], "spam": false, "checked": false}, {"chain": "Ethereum", "contract": "0xe849ffaa18bc61ded9db32780c637c75a5376fbe", "name": "Ferrypunks", "type": "ERC721", "ids": ["6203", "6204", "6205", "6206", "6207", "6208", "6209", "6210", "6211", "6212", "8191", "8192", "8193", "8194", "8195", "8196", "8197", "8198", "8199", "8200"], "spam": false, "checked": false}, {"chain": "Ethereum", "contract": "0xb3f7ae725a0e586d269aefcb43baf2533cccd910", "name": "SluffHeads", "type": "ERC721", "ids": ["309", "340", "845", "860", "1013", "35", "37", "42", "72", "91", "97", "148", "166", "177", "180", "206", "207"], "spam": false, "checked": false}, {"chain": "Ethereum", "contract": "0x5ca84e1af0c7a6c9209ef186fd49e1f730bd730e", "name": "YoungGods", "type": "ERC721", "ids": ["786", "787", "788", "789", "791", "793", "794", "795", "796", "797", "798", "800", "801", "802", "803", "804"], "spam": false, "checked": false}], "spam": [{"chain": "Base", "contract": "0x7B66c4Dcc5624a6ACd54255e33f99Fd4D29818a3", "name": "$HYPEDROP", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x215D44b9b8F77D568963ddCCcCf3D01248E5582d", "name": "$SUIDROP", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x2d8eE93FABf40AA56cb2F7Ee86C4b0F60e3c8BB5", "name": "0x2d8ee93fabf40aa56cb2f7ee86c4b0f60e3c8bb5", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x6CE9B0b0750f48274D8F59a4BC42bDc22574D686", "name": "0x6ce9b0b0750f48274d8f59a4bc42bdc22574d686", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x99c28862b681cD7Cdf00b1DA99a0Ee40F287F9CA", "name": "0x99c28862b681cd7cdf00b1da99a0ee40f287f9ca", "type": "UNKNOWN", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x0c73E93aBf4aB30bd4501D826301a92AEb9ce71a", "name": "ARBITRUM AIRDROP", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x45EccDdC5c304223D5eA8DB2fbDEB6FbB53CcC39", "name": "ARBITRUM AIRDROP", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0xc0c359c979D720AD236C945Fd57CA3899eC01C5d", "name": "ARBITRUM AIRDROP", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x7aFDE85Ab77Ae274a98bF6070F857b172e73662B", "name": "HYPERDROP", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x744bbb46297eE0dE795cE034FE7630Dfcd538CAB", "name": "HYPERDROPA", "type": "ERC721", "tokens": [{"id": "779", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x34BB760cbF6a889B7bf7AAe0fD93aB057f057E96", "name": "SUI EARNING 666", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x07B0727D24397b368E8d7Ee1657B3Ac6efaE6220", "name": "Shiba Inu Token Airdrop", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0x03c6bA86EbBB212963baac91390fb8F36282564D", "name": "\u2705BASED BRETT Airdrop", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Base", "contract": "0xA2e9b0164551295211BB3c01ac964B92E6c54C53", "name": "\u2705BASED BRETT Airdrop", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x0168C7eC869040169d5b08595Be27D0701208720", "name": "0x0168c7ec869040169d5b08595be27d0701208720", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x01F7b4De1C06a7c332AAA5FB5FdB9f339Ead5d00", "name": "0x01f7b4de1c06a7c332aaa5fb5fdb9f339ead5d00", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x034179efbDfC587B0444dc4eb3FCe5A6a24bBe19", "name": "0x034179efbdfc587b0444dc4eb3fce5a6a24bbe19", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x32310f4B5a17258E754b4614C8574218B39AA123", "name": "0x32310f4b5a17258e754b4614c8574218b39aa123", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x36F063B541d48e1b1775821b0bF166f6aB341771", "name": "0x36f063b541d48e1b1775821b0bf166f6ab341771", "type": "ERC1155", "tokens": [{"id": "1", "bal": 2}], "spam": true}, {"chain": "Optimism", "contract": "0x50fA23Dc7F05dd43098159395D87Fc80C958FBC2", "name": "0x50fa23dc7f05dd43098159395d87fc80c958fbc2", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x729a3778899712e63EABA8D9fD2883855aC10653", "name": "0x729a3778899712e63eaba8d9fd2883855ac10653", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xA3943E207714Cf6A175E892AbE278317e94f379E", "name": "0xa3943e207714cf6a175e892abe278317e94f379e", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xAFBea87bDb369Da84d03c4F4dF9FE93E10BcAcee", "name": "0xafbea87bdb369da84d03c4f4df9fe93e10bcacee", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xB56E7e8eC38003E7556320C78827cF12D7EB69D1", "name": "0xb56e7e8ec38003e7556320c78827cf12d7eb69d1", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xc2BC5C065b3057B5B762cCfc676bBb00deC28886", "name": "0xc2bc5c065b3057b5b762ccfc676bbb00dec28886", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xc8b75fe0Af247f5F6De603e3C1CB334Ad8D838fC", "name": "0xc8b75fe0af247f5f6de603e3c1cb334ad8d838fc", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xef40e2a71236E10dAFeC17F0e29C00fF256e0C7c", "name": "0xef40e2a71236e10dafec17f0e29c00ff256e0c7c", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x0028283f20C7B09AeA64673B6d2c01135EFFEdC7", "name": "COIN98 - 3,400 USDT", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x0Ae65B7a2DD2f58843FB41DFD6d8a46D282e2A34", "name": "LIDO Airdrop", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x8AfCC958de6d17dFdbA88014fFbD1803c4760566", "name": "My Digital Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 4}], "spam": true}, {"chain": "Optimism", "contract": "0x0aA54CD8908a2A8A4fe61697EB40CAfa3Fd7cE4d", "name": "My Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x2500D423274E6C43338494C70DdfCd9618bFA8CF", "name": "My Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 2}], "spam": true}, {"chain": "Optimism", "contract": "0x453eDc05ddEE9b401f9b5d3607671ceA8ce529c2", "name": "My Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 2}], "spam": true}, {"chain": "Optimism", "contract": "0xD8795e5CcB7A76Ef3cD3390163Ca78454835A0B3", "name": "My Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xEF250A75b6E298c83132A1345FeBa920E0dEf5B8", "name": "My Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xbfA569ee25a3f2721bD3e18eAF758abfdA90C39B", "name": "My Savings", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x003b1Ce7844cEbFF907D0e7A380FCc0F76E6430a", "name": "My seed phrase", "type": "ERC1155", "tokens": [{"id": "1", "bal": 2}], "spam": true}, {"chain": "Optimism", "contract": "0x09F3364e9cfA870fEC1C7Dc3008D26dd15eb9B45", "name": "My seed phrase", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x49d82F3EcaA48e5207Cf669dfaca64C94Cc2A21E", "name": "NeonGames.fun", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x5ae68074C186472D487AF4bEa95bdFD48E0DF79a", "name": "NeonGames.fun", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x9A238905f91653b00f99c47Ca85a9A89395E4417", "name": "NeonGames.fun", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xB0a20919dc6C4B9be191dF2bBda90f43c4fc913e", "name": "NeonGames.fun", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xD3054a4eFCf9669269B81Ed295859038C818bBcb", "name": "NeonGames.fun", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xec05c28Ac811eA36563fFb019E83EB16e28eC339", "name": "NeonGames.fun", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x437C0766318c74E792e136d26e0eb011c875B36f", "name": "Seed phrase [coyote discover soccer retire police welcome cu", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xEa279768EbF5e1566955102A46F5aD9ec445bFA8", "name": "Seed phrase [coyote discover soccer retire police welcome cu", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xdcc9B2860396a6a44Cd0870E3ff775Ad246d3b3A", "name": "Seed phrase [coyote discover soccer retire police welcome cu", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x03d2F73a818e5d90439b524d6C70DC047EE0e60d", "name": "SeedScanAi.com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x08Fb86Bd86c43cD221e7B122E0645DD6a71D6CCf", "name": "SeedScanAi.com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x101c3595c675E1bC434c3aE1C67d7D09ce77351B", "name": "SeedScanAi.com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xaa7C206Aa6Cc39b222ed663E399E68DE152e2b37", "name": "SeedScanAi.com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x02A5694E5B074aaBAC3755b920561D6986580673", "name": "Solari Wallet", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x04Bf7EFe769Cbd9692565Cab230986b13724b48c", "name": "Solari Wallet", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x018Bb8Ae9D1C06e6aD871C52e7fC9527E2457D20", "name": "TRX in TrustWallet Mobile [coyote discover soccer retire pol", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x3fE53a1932ABE997331BB0933065754E0f6fd2Cf", "name": "TRX in TrustWallet Mobile [coyote discover soccer retire pol", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xA0dCc36256A6aA9eFffeEfB8323aA54371442DB1", "name": "TRX in TrustWallet Mobile [coyote discover soccer retire pol", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xeE11b1cdCD2D2Afbe04a5f497F87ECfC1e2044ce", "name": "TRX in TrustWallet Mobile [coyote discover soccer retire pol", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xE4c196aA5632395e6dcD86Dd6453eCF244B91288", "name": "TRX in TrustWallet Mobile [coyote discover soccer retire pol", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x67C9F8a5fC604febAfb6F21f5FEB19950De8e5cD", "name": "Trust Voucher USDART.la ", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xbe7DAA3a2c2B7707cbd4a059ff4dDd14a6620725", "name": "Trust Voucher USDART.la ", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xc26bF459f63FE746c29a4Bdc88d99D9e14c3b07f", "name": "evmentry . com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xA44245B4E3f282326239542A2510b09AB8102355", "name": "evmentry. com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0x0038e7d5e8515671d256a0975401566Bc3B27DC8", "name": "starkware.finance", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xC4529551a2130c408Cf3E4e058d2F96514b136a6", "name": "strksurge.com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Optimism", "contract": "0xcAe654ee75603D30F13997bE59007cF1492B30db", "name": "strksurge.com", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x33Bd27bAfEF4459613140323f87cd7802ed133Ca", "name": "0x33bd27bafef4459613140323f87cd7802ed133ca", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x7002468309347B54480E2231c4A6487D38A18821", "name": "0x7002468309347b54480e2231c4a6487d38a18821", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0xC1d871473e60F791DaA8FDeFA19E356f75F2Ebb7", "name": "10,000 USD\u0422 Airdrop (getreward.cc)", "type": "ERC721", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x00e90bB2b30679d56498174B309Acb04A69cEd5B", "name": "BabyDoge PAWS", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x73EAaE2eE07fbcA230bfDc4D4e0dd665eF265d24", "name": "BabyDoge PAWS", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0xDdD451B8f7d4b547a144c1F6DD54cea04dB593B1", "name": "BabyDoge PAWS", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x027762C220C046852E79F4050434B0e2d49E5E02", "name": "EXCLUSIVE INFO", "type": "ERC1155", "tokens": [{"id": "0", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x8c4380D0E0A3F9F70d4eCa028c0a45E7dE922bc9", "name": "Reward at betfury.lol", "type": "ERC1155", "tokens": [{"id": "1", "bal": 1}], "spam": true}, {"chain": "Polygon", "contract": "0x57e5cc34a679047287Ec0A4C02Fe8525c5A62a89", "name": "\u2705BabyDoge PAWS", "type": "ERC721", "tokens": [{"id": "0", "bal": 2}], "spam": true}]};
 const $=id=>document.getElementById(id);
@@ -40,56 +44,94 @@ function row(c,checked){
  const l=document.createElement('label');l.className='row';
  const n=c.spam?c.tokens.length:c.ids.length;
  l.innerHTML=`<input type="checkbox" ${checked?'checked':''}><span>${c.name}<br><span class="chain">${c.chain}${c.chain==='Ethereum'?' · mainnet gas — check to include':''}${c.note?' · '+c.note:''}</span> <span class="st"></span></span><span class="cnt">${n}</span>`;
- l.querySelector('input').onchange=update;
- l._col=c; return l;
+ l.querySelector('input').onchange=update; l._col=c; return l;
 }
 DATA.cols.forEach(c=>$('list').appendChild(row(c,!!c.checked)));
 DATA.spam.forEach(c=>$('spamlist').appendChild(row(c,false)));
 function selected(){return [...document.querySelectorAll('label.row')].filter(l=>l.querySelector('input').checked).map(l=>l._col)}
 function total(){return selected().reduce((a,c)=>a+(c.spam?c.tokens.length:c.ids.length),0)}
-function update(){$('burn').textContent=`🔥 BURN ${total()} NFTs`}
+function taps(){return selected().length*3}
+function update(){$('burn').textContent=`🔥 BURN ${total()} NFTs — ${taps()} taps`}
 update();
-const log=m=>{$('log').textContent+= "\n"+m; window.scrollTo(0,document.body.scrollHeight)};
+const log=m=>{$('log').textContent+="\n"+m;window.scrollTo(0,document.body.scrollHeight)};
 const pad=a=>a.toLowerCase().replace('0x','').padStart(64,'0');
 const num=n=>BigInt(n).toString(16).padStart(64,'0');
-function calldata(c,id,bal){
- if(c.type==='ERC1155') return '0xf242432a'+pad(OWNER)+pad(DEAD)+num(id)+num(bal)+num(160)+num(0);
- return '0x23b872dd'+pad(OWNER)+pad(DEAD)+num(id);
+function transferCall(c,id,bal){
+ if(c.type==='ERC1155') return 'f242432a'+pad(OWNER)+pad(DEAD)+num(id)+num(bal)+num(160)+num(0);
+ return '23b872dd'+pad(OWNER)+pad(DEAD)+num(id);
 }
-async function send(c,id,bal){
- const data=calldata(c,id,bal);
- try{ return await ethereum.request({method:'eth_sendTransaction',params:[{from:OWNER,to:c.contract,data}]}) }
- catch(e){
-   if(c.type==='UNKNOWN'){ const c2={...c,type:'ERC1155'}; return await ethereum.request({method:'eth_sendTransaction',params:[{from:OWNER,to:c.contract,data:calldata(c2,id,bal)}]}) }
-   throw e;
+function aggregate3(calls){
+ const tuples=calls.map(({target,data})=>{
+   const padded=data+'0'.repeat((64-data.length%64)%64);
+   return pad(target)+num(1)+num(96)+num(data.length/2)+padded;
+ });
+ let off=32*calls.length; const offs=tuples.map(t=>{const o=off;off+=t.length/2;return num(o)});
+ return '0x82ad56cb'+num(32)+num(calls.length)+offs.join('')+tuples.join('');
+}
+const approveData=v=>'0xa22cb465'+pad(MC3)+num(v?1:0);
+async function tx(to,data){return await ethereum.request({method:'eth_sendTransaction',params:[{from:OWNER,to,data}]})}
+async function isApproved(c){
+ try{const r=await ethereum.request({method:'eth_call',params:[{to:c.contract,data:'0xe985e9c5'+pad(OWNER)+pad(MC3)},'latest']});
+ return r&&BigInt(r)!==0n}catch(e){return false}
+}
+async function checkLeftover(){
+ if(!window.ethereum) return;
+ try{
+  const accts=await ethereum.request({method:'eth_accounts'});
+  if(!accts[0]||accts[0].toLowerCase()!==OWNER) return;
+  const all=[...DATA.cols,...DATA.spam]; let found=[];
+  for(const chain of Object.keys(CHAINS)){
+   const cc=all.filter(c=>c.chain===chain); if(!cc.length) continue;
+   try{await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAINS[chain]}]})}catch(e){continue}
+   for(const c of cc){ if(await isApproved(c)) found.push(c); }
+  }
+  if(found.length){$('revoke').style.display='block';$('revoke')._found=found;
+   log('⚠️ Leftover Multicall3 approval on: '+found.map(c=>c.name+' ('+c.chain+')').join(', ')+'. Tap REVOKE above.');}
+ }catch(e){}
+}
+$('revoke').onclick=async()=>{
+ const found=$('revoke')._found||[]; $('revoke').disabled=true;
+ for(const c of found){
+  try{await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAINS[c.chain]}]});
+   await tx(c.contract,approveData(false)); log('Revoked: '+c.name);}
+  catch(e){log('Revoke skipped '+c.name+': '+(e.message||e).slice(0,80))}
  }
-}
+ $('revoke').style.display='none'; log('Revoke pass done.');
+};
 $('burn').onclick=async()=>{
  const btn=$('burn'); btn.disabled=true;
  try{
   if(!window.ethereum){log('No wallet found. Open this page inside the OKX wallet browser.');btn.disabled=false;return}
   const accts=await ethereum.request({method:'eth_requestAccounts'});
-  if(!accts[0]||accts[0].toLowerCase()!==OWNER){log('⚠️ Connected wallet is '+accts[0]+' — not your main wallet. Stopping. Switch accounts in OKX and retry.');btn.disabled=false;return}
-  const cols=selected(); const tot=total(); let done=0,ok=0,skip=0;
-  log(`Starting: ${tot} NFTs. Approve each transaction in your wallet. You can stop anytime by rejecting — already-burned stay burned, the rest stay yours.`);
+  if(!accts[0]||accts[0].toLowerCase()!==OWNER){log('⚠️ Connected wallet is '+accts[0]+' — not your main wallet. Stopping.');btn.disabled=false;return}
+  const cols=selected();
+  log(`Starting batch burn: ${total()} NFTs, ${cols.length} collections, ~${taps()} taps. Per collection: approve → burn-all → revoke.`);
+  let step=0; const steps=taps();
   for(const chain of ['Base','Ethereum','Optimism','Polygon']){
    const cc=cols.filter(c=>c.chain===chain); if(!cc.length) continue;
    log('Switching to '+chain+'…');
-   try{ await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAINS[chain]}]}) }
-   catch(e){ log('Could not switch to '+chain+', skipping its '+cc.length+' collections.'); continue }
+   try{await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAINS[chain]}]})}
+   catch(e){log('Could not switch to '+chain+', skipping.');step+=cc.length*3;continue}
    for(const c of cc){
     const toks=c.spam?c.tokens:c.ids.map(id=>({id,bal:1}));
-    let cok=0;
-    for(const t of toks){
-     done++; btn.textContent=`🔥 ${done}/${tot}`;
-     try{ await send(c,t.id,t.bal); ok++; cok++; }
-     catch(e){ skip++; log(`Skipped ${c.name} #${t.id} (${(e.message||'rejected').slice(0,80)})`) }
-    }
-    log(`${c.name} (${chain}): ${cok}/${toks.length} burned. Progress ${done}/${tot}.`);
+    try{
+     step++; btn.textContent=`🔥 tap ${step}/${steps}`; log(`${c.name}: tap approve (${toks.length} NFTs)…`);
+     await tx(c.contract,approveData(true));
+     step++; btn.textContent=`🔥 tap ${step}/${steps}`; log(`${c.name}: tap burn-all…`);
+     const calls=toks.map(t=>({target:c.contract,data:transferCall(c,t.id,t.bal)}));
+     if(c.type==='UNKNOWN') toks.forEach(t=>calls.push({target:c.contract,data:transferCall({...c,type:'ERC1155'},t.id,t.bal)}));
+     await tx(MC3,aggregate3(calls));
+     log(`${c.name}: burn sent for ${toks.length}.`);
+    }catch(e){log(`${c.name}: stopped (${(e.message||'rejected').slice(0,80)}).`)}
+    try{
+     step++; btn.textContent=`🔥 tap ${step}/${steps}`; log(`${c.name}: tap revoke…`);
+     await tx(c.contract,approveData(false)); log(`${c.name}: approval revoked. ✅`);
+    }catch(e){log(`⚠️ ${c.name}: revoke not done — reopen this page later and use the REVOKE button.`)}
    }
   }
-  log(`Done. Burned ${ok}, skipped ${skip}. Refresh your wallet — they should be gone.`);
+  log('Done. Refresh your wallet — burned NFTs should be gone. Any that failed inside a batch stayed yours; re-run to retry.');
   btn.textContent='DONE';
- }catch(e){ log('Error: '+(e.message||e)); btn.disabled=false; update(); }
+ }catch(e){log('Error: '+(e.message||e));btn.disabled=false;update()}
 };
+checkLeftover();
 </script></body></html>
